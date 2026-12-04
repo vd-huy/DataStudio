@@ -32,8 +32,8 @@ pub fn kind_of(data_type: &str, column_type: &str, json: bool) -> ValueKind {
         return ValueKind::Json;
     }
     match data_type.as_str() {
-        "tinyint" if column_type.starts_with("tinyint(1)") => ValueKind::Bool,
         "bit" if column_type == "bit" || column_type == "bit(1)" => ValueKind::Bool,
+        // tinyint(1) (and BOOLEAN, its alias) holds -128..127: reading it as a bool turns 4 into true.
         "bool" | "boolean" => ValueKind::Bool,
         "tinyint" | "smallint" | "mediumint" | "int" | "integer" | "bigint" | "year" => ValueKind::Int,
         "decimal" | "numeric" | "dec" | "fixed" => ValueKind::Decimal,
@@ -139,7 +139,6 @@ pub fn result_column(column: &Column) -> ColumnInfo {
         ValueKind::Text
     } else {
         match column_type {
-            MYSQL_TYPE_TINY if column.column_length() == 1 => ValueKind::Bool,
             MYSQL_TYPE_TINY | MYSQL_TYPE_SHORT | MYSQL_TYPE_INT24 | MYSQL_TYPE_LONG | MYSQL_TYPE_LONGLONG | MYSQL_TYPE_YEAR => {
                 ValueKind::Int
             }
@@ -499,7 +498,7 @@ mod tests {
 
     #[test]
     fn catalog_types_map_to_neutral_kinds() {
-        assert_eq!(kind_of("tinyint", "tinyint(1)", false), ValueKind::Bool);
+        assert_eq!(kind_of("tinyint", "tinyint(1)", false), ValueKind::Int);
         assert_eq!(kind_of("tinyint", "tinyint(4)", false), ValueKind::Int);
         assert_eq!(kind_of("bigint", "bigint(20) unsigned", false), ValueKind::Int);
         assert_eq!(kind_of("decimal", "decimal(12,2)", false), ValueKind::Decimal);
@@ -525,9 +524,9 @@ mod tests {
         );
         let decimal = column("decimal(12,2)", ValueKind::Decimal);
         assert_eq!(to_value(My::Bytes(b"12.50".to_vec()), &decimal), Value::Decimal("12.50".into()));
-        let flag = column("tinyint(1)", ValueKind::Bool);
-        assert_eq!(to_value(My::Int(1), &flag), Value::Bool(true));
-        assert_eq!(to_value(My::Bytes(b"0".to_vec()), &flag), Value::Bool(false));
+        let tiny = column("tinyint(1)", ValueKind::Int);
+        assert_eq!(to_value(My::Int(4), &tiny), Value::Int(4));
+        assert_eq!(to_value(My::Bytes(b"4".to_vec()), &tiny), Value::Int(4));
         assert_eq!(to_value(My::Bytes(vec![1]), &column("bit(1)", ValueKind::Bool)), Value::Bool(true));
         let float = column("float", ValueKind::Float);
         assert_eq!(to_value(My::Float(0.1), &float), Value::Float(0.1));

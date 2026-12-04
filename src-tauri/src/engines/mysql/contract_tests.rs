@@ -301,7 +301,7 @@ async fn contract_mariadb_typed_values() {
             ("id", &ValueKind::Int),
             ("name", &ValueKind::Text),
             ("price", &ValueKind::Decimal),
-            ("active", &ValueKind::Bool),
+            ("active", &ValueKind::Int),
             ("born", &ValueKind::Date),
             ("seen", &ValueKind::Timestamp),
             ("meta", &ValueKind::Json),
@@ -313,7 +313,7 @@ async fn contract_mariadb_typed_values() {
     assert_eq!(row[0], Value::Int(6));
     assert_eq!(row[1], Value::Text("item 0006".into()));
     assert_eq!(row[2], Value::Decimal("7.50".into()));
-    assert_eq!(row[3], Value::Bool(true));
+    assert_eq!(row[3], Value::Int(1));
     assert_eq!(row[4].display().as_deref(), Some("2020-01-07"));
     assert!(matches!(row[5], Value::Timestamp(_)));
     assert_eq!(row[5].display().as_deref(), Some("2026-01-01 08:06:00.250"));
@@ -343,7 +343,7 @@ async fn contract_mariadb_typed_values() {
         changes: vec![RowChange::Update {
             key: vec![Field::new("id", Value::Int(6))],
             values: vec![
-                Field::new("active", Value::Bool(false)),
+                Field::new("active", Value::Int(0)),
                 Field::new("born", Value::Text("2021-02-03".into())),
                 Field::new("seen", row[5].clone()),
                 Field::new("blob_data", Value::Text("0xcafe".into())),
@@ -362,7 +362,7 @@ async fn contract_mariadb_typed_values() {
         .expect("typed update");
     assert_eq!(result.updated, 1);
     let after = browse(&handle, request).await;
-    assert_eq!(after.rows[0][3], Value::Bool(false));
+    assert_eq!(after.rows[0][3], Value::Int(0));
     assert_eq!(after.rows[0][4].display().as_deref(), Some("2021-02-03"));
     assert_eq!(after.rows[0][5], row[5]);
     assert_eq!(after.rows[0][7], Value::Bytes(vec![0xca, 0xfe]));
