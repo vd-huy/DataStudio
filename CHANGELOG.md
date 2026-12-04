@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-04
+
+### Fixed
+
+- MySQL and MariaDB `tinyint(1)` columns now show their numbers (for example 4 or 5) instead of `true`. `BOOLEAN` columns, which MySQL stores as `tinyint(1)`, show 0 and 1.
+
 ## [1.1.3] - 2026-11-27
 
 ### Fixed
@@ -249,7 +255,8 @@ First public release for Windows, plus a web edition for Docker.
 - **Design view** with columns and DDL, and an interactive **ER diagram** per database.
 - Light, dark and system themes. Settings are stored in `datastudio.json` next to the executable.
 
-[Unreleased]: https://github.com/vd-huy/DataStudio/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/vd-huy/DataStudio/compare/v1.1.4...HEAD
+[1.1.4]: https://github.com/vd-huy/DataStudio/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/vd-huy/DataStudio/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/vd-huy/DataStudio/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/vd-huy/DataStudio/compare/v1.1.0...v1.1.1
